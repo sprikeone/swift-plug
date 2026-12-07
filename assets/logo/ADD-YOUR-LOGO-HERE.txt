@@ -1,0 +1,1 @@
+Place your SWIFT PLUG logo image in this folder and name it swift-plug-logo.png. The customer and admin headers will display it automatically.

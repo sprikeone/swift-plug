@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#050914">
+  <title>SWIFT PLUG | Phone Accessories</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../shared/config.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#home"><img id="brandLogo" src="../assets/logo/swift-plug-mark.jpg" alt="SWIFT PLUG mark"><span>SWIFT PLUG</span></a>
+  <a class="support-call" href="tel:+254795651653">Call us</a>
+</header>
+<main>
+  <section id="home" class="hero"><div class="hero-logo-wrap"><img class="hero-logo" src="../assets/logo/swift-plug-logo.png" alt="SWIFT PLUG Kiambu logo"></div>
+    <p class="eyebrow">PHONE ACCESSORIES • EVERYDAY ESSENTIALS</p>
+    <h1>Find the right accessories.<br><span>Plug into better.</span></h1>
+    <p>Browse our collection and place your order directly through WhatsApp.</p>
+    <a class="button primary" href="#products">Shop products</a>
+  </section>
+  <section id="products" class="section">
+    <div class="section-head"><div><p class="eyebrow">OUR COLLECTION</p><h2>Shop accessories</h2></div>
+      <input id="searchInput" class="search" type="search" placeholder="Search products…" aria-label="Search products">
+    </div>
+    <nav id="categories" class="chips" aria-label="Product categories"></nav>
+    <div id="productGrid" class="product-grid"><p class="muted">Loading products…</p></div>
+  </section>
+  <section id="support" class="support section">
+    <p class="eyebrow">WE'RE HERE TO HELP</p><h2>Need a hand?</h2>
+    <p>Call or chat with SWIFT PLUG customer support.</p>
+    <div class="support-actions">
+      <a class="button primary" href="tel:+254795651653">☎ Call +254 795 651 653</a>
+      <a class="button whatsapp" href="https://wa.me/254795651653" target="_blank" rel="noopener">Chat on WhatsApp</a>
+    </div>
+  </section>
+</main>
+<nav class="bottom-nav" aria-label="Main navigation">
+  <a href="#home">⌂<span>Home</span></a><a href="#products">▦<span>Products</span></a>
+  <button id="openCart" class="basket-tab">＋<span>Basket <b id="cartCount">0</b></span></button>
+  <a href="#support">♡<span>Support</span></a>
+</nav>
+<div id="cartPanel" class="cart-panel" aria-hidden="true">
+  <div class="cart-head"><div><p class="eyebrow">YOUR SELECTION</p><h2>Your basket</h2></div><button id="closeCart" class="icon-btn" aria-label="Close basket">✕</button></div>
+  <div id="cartItems" class="cart-items"><p class="muted">Your basket is empty.</p></div>
+  <div class="cart-total"><span>Total</span><strong id="cartTotal">KSh 0</strong></div>
+  <form id="orderForm" class="order-form">
+    <label>Your name<input name="customer_name" required placeholder="Name"></label>
+    <label>Your location<input name="customer_location" placeholder="Town / delivery location"></label>
+    <label>Phone number (optional)<input name="customer_phone" type="tel" placeholder="+254…"></label>
+    <button class="button primary full" type="submit">PLACE YOUR ORDER on WhatsApp</button>
+    <small>Your order details and product photos are saved for the store owner. WhatsApp will open for you to send the message.</small>
+  </form>
+</div>
+<div id="toast" class="toast" role="status"></div>
+</body></html>

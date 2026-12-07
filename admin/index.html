@@ -1,0 +1,148 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#050914">
+
+  <title>SWIFT PLUG | Owner Dashboard</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../shared/config.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+
+<body>
+
+  <header class="top">
+    <a class="brand" href="#">
+      <img id="brandLogo" src="../assets/logo/swift-plug-mark.jpg" alt="SWIFT PLUG mark">
+      <b>
+        SWIFT PLUG
+        <small>OWNER DASHBOARD</small>
+      </b>
+    </a>
+
+    <a href="../customer/index.html">View store ↗</a>
+  </header>
+
+  <main>
+
+    <section class="intro">
+      <p class="eyebrow">STORE MANAGEMENT</p>
+      <h1>Manage your shop</h1>
+      <p>Add products, manage stock and review customer orders.</p>
+
+      <p class="warning">
+        Login is disabled as requested. Anyone with access to this page may manage products and view orders.
+      </p>
+    </section>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="products">Products</button>
+      <button class="tab" data-tab="orders">
+        Orders <b id="orderCount">0</b>
+      </button>
+    </div>
+
+    <section id="productsTab" class="panel">
+
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">CATALOGUE</p>
+          <h2>Products</h2>
+        </div>
+
+        <button id="newProduct" class="btn">＋ Add product</button>
+      </div>
+
+      <form id="productForm" class="product-form hidden">
+
+        <input type="hidden" name="id">
+
+        <div class="form-grid">
+
+          <label>
+            Product name
+            <input name="name" required placeholder="e.g. Clear phone case">
+          </label>
+
+          <label>
+            Category
+            <select name="category" required>
+              <option>Covers & Cases</option>
+              <option>Earphones</option>
+              <option>Pods</option>
+              <option>Headsets</option>
+              <option>Chargers</option>
+              <option>Charging Cables</option>
+              <option>Other</option>
+            </select>
+          </label>
+
+          <label>
+            Price (KSh)
+            <input name="price" type="number" min="0" step="1" required>
+          </label>
+
+          <label>
+            Quantity in stock
+            <input name="stock" type="number" min="0" step="1" required>
+          </label>
+
+          <label class="wide">
+            Description
+            <textarea name="description" rows="3" placeholder="Product details"></textarea>
+          </label>
+
+          <label class="wide">
+            Product photos (you can select multiple)
+            <input name="photos" type="file" accept="image/*" multiple>
+          </label>
+
+        </div>
+
+        <div id="photoPreview" class="preview"></div>
+
+        <div class="form-actions">
+          <button class="btn" type="submit" id="saveProductBtn">
+            Save product
+          </button>
+
+          <button class="btn secondary" type="button" id="cancelEdit">
+            Cancel
+          </button>
+        </div>
+
+      </form>
+
+      <div id="productList" class="admin-grid">
+        <p>Loading products…</p>
+      </div>
+
+    </section>
+
+    <section id="ordersTab" class="panel hidden">
+
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">CUSTOMER REQUESTS</p>
+          <h2>Orders</h2>
+        </div>
+
+        <button class="btn secondary" id="refreshOrders">Refresh</button>
+      </div>
+
+      <div id="ordersList"></div>
+
+    </section>
+
+  </main>
+
+  <div id="notice" class="notice"></div>
+
+</body>
+</html>

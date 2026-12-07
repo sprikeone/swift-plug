@@ -1,0 +1,30 @@
+const C = window.SWIFT_CONFIG;
+const money = n => new Intl.NumberFormat("en-KE",{style:"currency",currency:"KES",maximumFractionDigits:0}).format(Number(n)||0);
+const categoriesList = ["All","Covers & Cases","Earphones","Pods","Headsets","Chargers","Charging Cables","Other"];
+let db=null, products=[], cart=JSON.parse(localStorage.getItem("swiftPlugCart")||"[]"), activeCategory="All";
+const $=id=>document.getElementById(id);
+function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2200)}
+function initDb(){if(!window.supabase||!C.SUPABASE_URL.startsWith("http"))return null;return window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY)}
+function setLogo(){const img=$("brandLogo");img.src=C.LOGO_PATH;img.onerror=()=>{img.style.display="none"}}
+function renderCategories(){$("categories").innerHTML=categoriesList.map(c=>`<button class="chip ${activeCategory===c?"active":""}" data-cat="${c}">${c}</button>`).join("");$("categories").querySelectorAll("button").forEach(b=>b.onclick=()=>{activeCategory=b.dataset.cat;renderCategories();renderProducts()})}
+function renderProducts(){const q=$("searchInput").value.toLowerCase();const list=products.filter(p=>(activeCategory==="All"||p.category===activeCategory)&&(`${p.name} ${p.description||""}`).toLowerCase().includes(q));$("productGrid").innerHTML=list.length?list.map(p=>`<article class="product-card"><div class="product-image">${p.image_urls?.[0]?`<img src="${p.image_urls[0]}" alt="${esc(p.name)}">`:'<span class="placeholder">▧</span>'}</div><div class="product-info"><h3>${esc(p.name)}</h3><div class="price">${money(p.price)}</div><div class="stock ${p.stock>0&&p.stock<=5?"low":""}">${p.stock>0?`${p.stock} left in stock`:"Out of stock"}</div><button class="button primary add-btn" data-id="${p.id}" ${p.stock<1?"disabled":""}>＋ Add to basket</button></div></article>`).join(""):'<p class="muted">No products found in this category.</p>';$("productGrid").querySelectorAll(".add-btn").forEach(b=>b.onclick=()=>addToCart(b.dataset.id))}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function saveCart(){localStorage.setItem("swiftPlugCart",JSON.stringify(cart));renderCart()}
+function addToCart(id){const p=products.find(x=>x.id===id);if(!p)return;const line=cart.find(x=>x.id===id);if(line){if(line.qty>=p.stock)return toast("You have selected all available stock.");line.qty++}else cart.push({id:p.id,name:p.name,price:p.price,stock:p.stock,qty:1,image:p.image_urls?.[0]||""});saveCart();toast("Added to your basket")}
+function renderCart(){$("cartCount").textContent=cart.reduce((a,x)=>a+x.qty,0);$("cartItems").innerHTML=cart.length?cart.map(x=>`<div class="cart-line"><img src="${x.image||""}" alt=""><div><h4>${esc(x.name)}</h4><small>${money(x.price)} each</small><div class="qty"><button data-act="minus" data-id="${x.id}">−</button><b>${x.qty}</b><button data-act="plus" data-id="${x.id}">＋</button><button data-act="remove" data-id="${x.id}" aria-label="Remove">×</button></div></div><strong>${money(x.price*x.qty)}</strong></div>`).join(""):'<p class="muted">Your basket is empty. Add something you like.</p>';$("cartTotal").textContent=money(cart.reduce((a,x)=>a+x.price*x.qty,0));$("cartItems").querySelectorAll("button").forEach(b=>b.onclick=()=>{const x=cart.find(i=>i.id===b.dataset.id);if(!x)return;if(b.dataset.act==="plus"){const p=products.find(i=>i.id===x.id);if(x.qty>=Number(p?.stock??x.stock))return toast("No more stock available.");x.qty++}else if(b.dataset.act==="minus"){x.qty--;if(x.qty<=0)cart=cart.filter(i=>i.id!==x.id)}else cart=cart.filter(i=>i.id!==x.id);saveCart()})}
+function openCart(open){$("cartPanel").classList.toggle("open",open);$("cartPanel").setAttribute("aria-hidden",String(!open))}
+async function loadProducts(){if(!db){$("productGrid").innerHTML='<p class="muted">Store database is not configured yet. Add your Supabase URL and anon key in shared/config.js.</p>';return}const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});if(error){$("productGrid").innerHTML=`<p class="muted">Could not load products: ${esc(error.message)}</p>`;return}products=data||[];cart=cart.map(x=>({...x,stock:products.find(p=>p.id===x.id)?.stock??x.stock})).filter(x=>products.some(p=>p.id===x.id));saveCart();renderProducts()}
+$("searchInput").addEventListener("input",renderProducts);$("openCart").onclick=()=>openCart(true);$("closeCart").onclick=()=>openCart(false);
+$("orderForm").addEventListener("submit",async e=>{e.preventDefault();if(!cart.length)return toast("Your basket is empty.");if(!db)return toast("Store database is not configured.");const f=new FormData(e.currentTarget);const items=cart.map(x=>({product_id:x.id,name:x.name,quantity:x.qty,price:Number(x.price),image_url:x.image,line_total:Number(x.price)*x.qty}));const total=items.reduce((a,x)=>a+x.line_total,0);const payload={customer_name:f.get("customer_name"),customer_location:f.get("customer_location"),customer_phone:f.get("customer_phone"),items,total,status:"New"};const {error}=await db.from("orders").insert(payload);if(error)return toast("Order could not be saved: "+error.message);const msg=["Hello SWIFT PLUG, I would like to place this order:",`Name: ${payload.customer_name}`,`Location: ${payload.customer_location||"Not provided"}`,`Phone: ${payload.customer_phone||"Not provided"}`,"","ITEMS:",...items.map((x,i)=>`${i+1}. ${x.name} × ${x.quantity} — ${money(x.line_total)}`),"",`TOTAL: ${money(total)}`,"Please confirm availability and delivery. Thank you."];cart=[];saveCart();openCart(false);window.open(`https://wa.me/${C.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg.join("\n"))}`,"_blank","noopener");toast("Order saved. Send the prepared WhatsApp message.")});
+setLogo();
+renderCategories();
+renderCart();
+
+db = initDb();
+
+loadProducts();
+
+// Refresh products every 15 seconds
+setInterval(() => {
+  loadProducts();
+}, 15000);
